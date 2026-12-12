@@ -27,7 +27,7 @@ import urllib.request
 import zlib
 from html.parser import HTMLParser
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 TIMEOUT = 25
 MAX_BYTES = 6 * 1024 * 1024
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -478,14 +478,35 @@ def scan(url, check_path=None, bot_check=False):
     return report
 
 
+def fetch_hint(error):
+    e = (error or "").lower()
+    if "certificate" in e or "ssl" in e:
+        return ("TLS certificate check failed. If the site opens fine in a browser, this computer's Python "
+                "is probably missing root certificates (on macOS run 'Install Certificates.command'; elsewhere "
+                "update Python or the certifi package). If browsers also warn, the site's certificate is broken.")
+    if "getaddrinfo" in e or "name or service" in e or "nodename" in e:
+        return "The domain name did not resolve. Check the spelling and the DNS records."
+    if "timed out" in e or "timeout" in e:
+        return "The server did not answer in time. Try again, or check whether a firewall blocks scripts."
+    if "refused" in e:
+        return "The server refused the connection. Check that the site is up on that port."
+    if "redirect" in e:
+        return "The URL redirects in a loop or through too many hops. Check the redirect rules."
+    return "Check that the URL opens in a browser, then try again."
+
+
 def to_markdown(r):
     pg, sd, rb, f = r["page"], r["structured_data"], r["robots_txt"], r["fetch"]
     yes = lambda b: "yes" if b else "no"
     out = ["# rank-everywhere scan", "",
            "- URL: %s -> %s (status %s, %s redirect(s), TTFB %s ms)" % (
                r["input_url"], f.get("final_url"), f.get("status"), len(f.get("redirects") or []), f.get("ttfb_ms")),
-           "- Scanned: %s" % r["scanned_at"], "",
-           "## Indexing", "",
+           "- Scanned: %s" % r["scanned_at"], ""]
+    if f.get("error"):
+        out += ["> **Could not fetch the page:** %s" % f["error"], ">",
+                "> %s" % fetch_hint(f["error"]),
+                "> Everything below is empty because of this, not because the page lacks it.", ""]
+    out += ["## Indexing", "",
            "- noindex: %s | robots meta: %s | X-Robots-Tag: %s" % (yes(pg["noindex"]), pg["robots_meta"], r["headers"].get("x-robots-tag")),
            "- canonical: %s (self: %s)" % (pg["canonical"], pg["canonical_is_self"]),
            "- 404 probe status: %s (soft-404 risk: %s)" % (r["not_found_probe"]["status"], yes(r["not_found_probe"]["soft_404_risk"])),

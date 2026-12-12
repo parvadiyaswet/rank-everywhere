@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-12)
+
+- The scanner's markdown report now says when a page could not be fetched,
+  with the reason and a plain hint (certificate, DNS, timeout, refused,
+  redirect loop), instead of showing empty results.
+- Two new tests (15 in total).
+
 ## 1.0.0 (2026-12-12)
 
 First release.

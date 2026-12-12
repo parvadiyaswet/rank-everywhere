@@ -111,5 +111,18 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(scan._host("web.example.com"), "web.example.com")
 
 
+
+
+class ErrorReportTests(unittest.TestCase):
+    def test_markdown_explains_fetch_error(self):
+        r = scan.scan("https://unreachable.invalid/")
+        md = scan.to_markdown(r)
+        self.assertIn("Could not fetch the page", md)
+        self.assertIn("did not resolve", md)
+
+    def test_hint_for_certificate(self):
+        self.assertIn("certificate", scan.fetch_hint("[SSL: CERTIFICATE_VERIFY_FAILED]"))
+
+
 if __name__ == "__main__":
     unittest.main()
