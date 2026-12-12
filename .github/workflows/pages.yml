@@ -1,3 +1,4 @@
+# Builds index.html from README.md with SEO tags and deploys it to GitHub Pages.
 name: Publish website
 
 on:
