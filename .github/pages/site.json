@@ -1,0 +1,22 @@
+{
+  "name": "rank-everywhere",
+  "title": "rank-everywhere: SEO and AI search audit skill for Claude Code, Codex and Cursor",
+  "description": "Free open-source agent skill that audits your website for Google, Bing and AI assistants (ChatGPT, Claude, Perplexity, AI Overviews), with a built-in scanner, honest scores and step-by-step fixes.",
+  "language": "Python",
+  "keywords": [
+    "SEO audit",
+    "AI search",
+    "GEO",
+    "AEO",
+    "generative engine optimization",
+    "ChatGPT SEO",
+    "Claude Code skill",
+    "agent skills",
+    "robots.txt AI bots",
+    "E-E-A-T"
+  ],
+  "repo_url": "https://github.com/parvadiyaswet/rank-everywhere",
+  "site_url": "https://parvadiyaswet.github.io/rank-everywhere/",
+  "author": "parvadiyaswet",
+  "author_url": "https://github.com/parvadiyaswet"
+}

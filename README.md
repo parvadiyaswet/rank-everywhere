@@ -1,6 +1,20 @@
-# rank-everywhere
+# rank-everywhere: SEO and AI search audits for your AI agent
+
+[![Release](https://img.shields.io/github/v/release/parvadiyaswet/rank-everywhere)](https://github.com/parvadiyaswet/rank-everywhere/releases/latest)
+[![Tests](https://github.com/parvadiyaswet/rank-everywhere/actions/workflows/tests.yml/badge.svg)](https://github.com/parvadiyaswet/rank-everywhere/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/parvadiyaswet/rank-everywhere?style=social)](https://github.com/parvadiyaswet/rank-everywhere/stargazers)
 
 **Get found on Google and Bing. Get quoted by ChatGPT, Claude, Perplexity, Gemini and AI Overviews.**
+
+**Quick start (30 seconds, Claude Code):**
+
+```
+/plugin marketplace add parvadiyaswet/rank-everywhere
+/plugin install rank-everywhere@rank-everywhere
+```
+
+Then ask: `Check https://your-site.com`. Other agents: see [Install](#install).
 
 An agent skill that audits your website (or its code), tells you in plain
 English what is holding it back, and walks you through every fix step by step.
@@ -10,7 +24,7 @@ Copilot, and ships with its own zero-install site scanner.
 ```
 You:    Check https://your-site.com
 Agent:  Runs the scanner, checks 4 pillars, and replies:
-        "Rank Everywhere Index 79 (Low confidence: first look).
+        "Rank Everywhere Index 77 (Low confidence: first look).
          Working well: indexable, fast server, AI search bots allowed...
          Fix first: 1) name a qualified reviewer on your guides  2) ..."
 ```
@@ -119,6 +133,18 @@ AGENTS.md                     pointer for agents without skill support
 - **Not legal, financial or medical advice.** Notes on FTC rules, disclosures and YMYL topics explain what official sources say; ask a qualified professional about your own situation.
 - **No guarantees.** Search engines and AI assistants decide rankings and citations themselves. This project improves the odds; it cannot promise results.
 - **Trademarks.** Google, Bing, ChatGPT, OpenAI, Claude, Anthropic, Perplexity, Gemini, Copilot and other names belong to their owners and are used only to describe compatibility. This project is independent and not affiliated with or endorsed by any of them.
+## Related project
+
+[seo-aeo-geo](https://github.com/parvadiyaswet/seo-aeo-geo): the same goal as
+a single skill that merges the best checks from 15 open-source SEO skill packs.
+Use rank-everywhere for its scanner and step-by-step plays, seo-aeo-geo if you
+want the merged community checklists.
+
+## Support the project
+
+If rank-everywhere helped your site, a star helps other people find it, and
+issues with ideas or corrections make it better for everyone.
+
 ## Contributing
 
 Search engines and AI assistants change their rules often. If a play is out of
