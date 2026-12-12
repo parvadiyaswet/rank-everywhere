@@ -1,0 +1,10 @@
+{
+  "name": "rank-everywhere",
+  "version": "1.0.0",
+  "description": "Get found on Google and Bing and quoted by AI assistants: a four-pillar website audit with a built-in scanner, honest scores and step-by-step fixes.",
+  "author": { "name": "parvadiyaswet", "url": "https://github.com/parvadiyaswet" },
+  "homepage": "https://github.com/parvadiyaswet/rank-everywhere",
+  "repository": "https://github.com/parvadiyaswet/rank-everywhere",
+  "license": "MIT",
+  "keywords": ["seo", "aeo", "geo", "eeat", "ai-search", "chatgpt", "structured-data", "core-web-vitals", "robots-txt", "agent-skills"]
+}

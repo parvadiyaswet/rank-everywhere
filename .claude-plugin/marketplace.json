@@ -1,0 +1,14 @@
+{
+  "name": "rank-everywhere",
+  "owner": { "name": "parvadiyaswet", "url": "https://github.com/parvadiyaswet" },
+  "description": "Website audits for search engines and AI assistants, with a built-in scanner and step-by-step fixes.",
+  "plugins": [
+    {
+      "name": "rank-everywhere",
+      "source": "./",
+      "description": "Four-pillar website audit (Findable, Understandable, Trustworthy, Quotable) with a scanner, honest scores and fixes.",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  ]
+}

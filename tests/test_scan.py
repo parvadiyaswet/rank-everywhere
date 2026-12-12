@@ -1,0 +1,115 @@
+"""Offline tests for scan.py. Run: python -m unittest discover -s tests"""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "rank-everywhere", "scripts"))
+import scan  # noqa: E402
+
+ROBOTS = """
+# comment
+User-agent: *
+Allow: /
+Disallow: /private/
+
+User-agent: GPTBot
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /drafts/
+Allow: /drafts/public$
+
+Sitemap: https://example.com/sitemap.xml
+"""
+
+
+class RobotsTests(unittest.TestCase):
+    def setUp(self):
+        self.groups, self.sitemaps = scan.parse_robots(ROBOTS)
+
+    def verdict(self, bot, path):
+        return scan.robots_verdict(self.groups, bot, path)["allowed"]
+
+    def test_sitemap_found(self):
+        self.assertEqual(self.sitemaps, ["https://example.com/sitemap.xml"])
+
+    def test_star_group_applies_to_unnamed_bot(self):
+        self.assertTrue(self.verdict("Googlebot", "/"))
+        self.assertFalse(self.verdict("Googlebot", "/private/page"))
+
+    def test_grouped_user_agents_share_rules(self):
+        self.assertFalse(self.verdict("GPTBot", "/"))
+        self.assertFalse(self.verdict("ClaudeBot", "/blog/"))
+
+    def test_named_group_replaces_star_group(self):
+        # OAI-SearchBot has its own group, so the * group's /private/ rule does not apply.
+        self.assertTrue(self.verdict("OAI-SearchBot", "/private/page"))
+        self.assertFalse(self.verdict("OAI-SearchBot", "/drafts/x"))
+
+    def test_longest_match_and_end_anchor(self):
+        self.assertTrue(self.verdict("OAI-SearchBot", "/drafts/public"))
+        self.assertFalse(self.verdict("OAI-SearchBot", "/drafts/public/more"))
+
+    def test_token_match_is_case_insensitive(self):
+        self.assertFalse(self.verdict("gptbot", "/"))
+
+    def test_empty_disallow_allows(self):
+        groups, _ = scan.parse_robots("User-agent: *\nDisallow:\n")
+        self.assertTrue(scan.robots_verdict(groups, "Googlebot", "/x")["allowed"])
+
+    def test_wildcard(self):
+        groups, _ = scan.parse_robots("User-agent: *\nDisallow: /*.pdf$\n")
+        self.assertFalse(scan.robots_verdict(groups, "Bingbot", "/files/a.pdf")["allowed"])
+        self.assertTrue(scan.robots_verdict(groups, "Bingbot", "/files/a.pdf?x=1")["allowed"])
+
+
+class ParserTests(unittest.TestCase):
+    HTML = """<!doctype html><html lang="en"><head>
+    <title>Example title</title>
+    <meta name="description" content="Short description.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="/page">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+      {"@type":"Organization","sameAs":["https://x.com/example"]},
+      {"@type":["Article","NewsArticle"],"dateModified":"2026-12-01"}]}</script>
+    <script>var hidden = "not counted";</script>
+    </head><body>
+    <h1>Main heading</h1>
+    <p>This first paragraph answers the main question directly in one clear sentence for readers.</p>
+    <h2>How much does it cost?</h2><h2>Pricing table</h2>
+    <img src="a.png" alt="A"><img src="b.png">
+    <a href="/about">About</a><a href="https://other.org" rel="sponsored">Partner</a>
+    </body></html>"""
+
+    def setUp(self):
+        self.p = scan.PageParser()
+        self.p.feed(self.HTML)
+
+    def test_basics(self):
+        self.assertEqual(self.p.title, "Example title")
+        self.assertEqual(self.p.meta["description"], "Short description.")
+        self.assertEqual(self.p.html_lang, "en")
+        self.assertEqual(self.p.links_rel["canonical"], "/page")
+
+    def test_headings_and_images(self):
+        self.assertIn(("h1", "Main heading"), self.p.headings)
+        self.assertEqual(self.p.images, 2)
+        self.assertEqual(self.p.images_no_alt, 1)
+
+    def test_scripts_not_in_text(self):
+        self.assertNotIn("not counted", " ".join(self.p.text_parts))
+
+    def test_jsonld_types(self):
+        import json
+        types = []
+        scan.collect_types(json.loads(self.p.jsonld[0]), types)
+        self.assertEqual(sorted(types), ["Article", "NewsArticle", "Organization"])
+
+    def test_host_normalization(self):
+        self.assertEqual(scan._host("WWW.Example.com:443"), "example.com")
+        self.assertEqual(scan._host("web.example.com"), "web.example.com")
+
+
+if __name__ == "__main__":
+    unittest.main()
