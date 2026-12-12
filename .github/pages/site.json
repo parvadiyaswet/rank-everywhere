@@ -1,6 +1,6 @@
 {
   "name": "rank-everywhere",
-  "title": "rank-everywhere: SEO and AI search audit skill for Claude Code, Codex and Cursor",
+  "title": "rank-everywhere: free SEO and AI search audit skill",
   "description": "Free open-source agent skill that audits your website for Google, Bing and AI assistants (ChatGPT, Claude, Perplexity, AI Overviews), with a built-in scanner, honest scores and step-by-step fixes.",
   "language": "Python",
   "keywords": [

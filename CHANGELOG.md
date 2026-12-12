@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.3 (2026-12-13)
+
+- Scanner: if the page fails the TLS check because Python's own root store is
+  out of date (for example Let's Encrypt's newer roots, used by GitHub Pages),
+  it retries with the optional `certifi` bundle when that is installed. The
+  error hint now says `python -m pip install --upgrade certifi`.
+- README: a demo image of a real scan.
+- Website: shorter page title, `dateModified` in the structured data.
+
 ## 1.0.2 (2026-12-13)
 
 - Scanner: no longer reports noindex for values such as `max-image-preview:none`;

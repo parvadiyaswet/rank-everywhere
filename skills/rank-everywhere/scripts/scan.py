@@ -27,7 +27,7 @@ import urllib.request
 import zlib
 from html.parser import HTMLParser
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 TIMEOUT = 25
 MAX_BYTES = 6 * 1024 * 1024
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -90,10 +90,33 @@ def _decode_body(raw, encoding_header):
     return raw
 
 
+_SSL = {"ctx": None, "certifi": False}
+
+
+def _ssl_context():
+    if _SSL["ctx"] is None:
+        _SSL["ctx"] = ssl.create_default_context()
+    return _SSL["ctx"]
+
+
+def _switch_to_certifi():
+    """Python's own root store can lag behind new CAs (for example Let's Encrypt's
+    2025+ roots, which GitHub Pages uses). If the optional certifi package is
+    installed, retry with its bundle. Returns True if the context changed."""
+    if _SSL["certifi"]:
+        return False
+    try:
+        import certifi
+    except ImportError:
+        return False
+    _SSL["ctx"] = ssl.create_default_context(cafile=certifi.where())
+    _SSL["certifi"] = True
+    return True
+
+
 def fetch(url, ua=BROWSER_UA, follow=True, max_hops=10):
     """Fetch url, following redirects by hand so the chain can be reported."""
-    ctx = ssl.create_default_context()
-    opener = urllib.request.build_opener(NoRedirect, urllib.request.HTTPSHandler(context=ctx))
+    opener = urllib.request.build_opener(NoRedirect, urllib.request.HTTPSHandler(context=_ssl_context()))
     chain = []
     current = url
     start = time.time()
@@ -115,6 +138,8 @@ def fetch(url, ua=BROWSER_UA, follow=True, max_hops=10):
             except Exception:
                 raw = b""
         except Exception as e:  # DNS, TLS, timeout
+            if "CERTIFICATE_VERIFY_FAILED" in str(e) and _switch_to_certifi():
+                return fetch(url, ua=ua, follow=follow, max_hops=max_hops)
             return {"url": url, "final_url": current, "status": None, "error": str(e),
                     "redirects": chain, "headers": {}, "body": "", "ttfb_ms": None}
         ttfb = int((time.time() - t0) * 1000)
@@ -501,8 +526,9 @@ def fetch_hint(error):
     e = (error or "").lower()
     if "certificate" in e or "ssl" in e:
         return ("TLS certificate check failed. If the site opens fine in a browser, this computer's Python "
-                "is probably missing root certificates (on macOS run 'Install Certificates.command'; elsewhere "
-                "update Python or the certifi package). If browsers also warn, the site's certificate is broken.")
+                "is probably missing newer root certificates. Run 'python -m pip install --upgrade certifi' "
+                "(the scanner uses certifi automatically when it is installed); on macOS you can also run "
+                "'Install Certificates.command'. If browsers also warn, the site's certificate is broken.")
     if "getaddrinfo" in e or "name or service" in e or "nodename" in e:
         return "The domain name did not resolve. Check the spelling and the DNS records."
     if "timed out" in e or "timeout" in e:

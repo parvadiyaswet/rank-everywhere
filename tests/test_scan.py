@@ -143,5 +143,25 @@ class DecodeTests(unittest.TestCase):
         out = scan._decode_body(cut, "gzip")
         self.assertTrue(out.startswith(b"<p>word"))
 
+class CertifiFallbackTests(unittest.TestCase):
+    def test_switch_happens_once(self):
+        saved = dict(scan._SSL)
+        try:
+            scan._SSL.update({"ctx": None, "certifi": False})
+            try:
+                import certifi  # noqa: F401
+                has = True
+            except ImportError:
+                has = False
+            self.assertEqual(scan._switch_to_certifi(), has)
+            self.assertFalse(scan._switch_to_certifi())
+        finally:
+            scan._SSL.clear()
+            scan._SSL.update(saved)
+
+    def test_hint_mentions_certifi(self):
+        self.assertIn("certifi", scan.fetch_hint("CERTIFICATE_VERIFY_FAILED"))
+
+
 if __name__ == "__main__":
     unittest.main()

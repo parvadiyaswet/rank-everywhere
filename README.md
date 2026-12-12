@@ -29,6 +29,8 @@ Agent:  Runs the scanner, checks 4 pillars, and replies:
          Fix first: 1) name a qualified reviewer on your guides  2) ..."
 ```
 
+![The rank-everywhere scanner checking a real website: indexing, page, structured data and 16 search and AI bots](docs/scan-demo.png)
+
 ## The four pillars
 
 | Pillar | The question it answers | Playbooks |
@@ -47,7 +49,8 @@ scoring guide.
   redirects, indexing signals, title and description, headings, the opening
   answer, words readable without JavaScript, structured data, a robots.txt
   verdict for 16 search and AI bots (following RFC 9309 rules), sitemap,
-  llms.txt and a 404 probe. Python standard library only, nothing to install.
+  llms.txt and a 404 probe. Python standard library only, nothing to install (if the optional
+certifi package is present, it is used as a fallback for TLS certificates).
 - **Plays, not essays.** Every check is a play with the same six parts:
   **Test** (copy-paste command for macOS, Linux and Windows), **Pass if**,
   **Impact**, **Fix** (numbered steps with code), **Confirm**, **Source**.

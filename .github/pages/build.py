@@ -3,6 +3,7 @@
 Reads .github/pages/site.json for title, description and URLs. Output: _site/.
 """
 import html
+import datetime
 import json
 import pathlib
 import re
@@ -42,6 +43,7 @@ ld = {
     "license": "https://opensource.org/licenses/MIT",
     "author": {"@type": "Person", "name": cfg["author"], "url": cfg["author_url"]},
     "keywords": ", ".join(cfg["keywords"]),
+    "dateModified": datetime.date.today().isoformat(),
 }
 ld_json = json.dumps(ld).replace("<", "\\u003c")
 e = html.escape
