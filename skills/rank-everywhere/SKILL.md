@@ -55,7 +55,7 @@ python scripts/scan.py https://example.com/ --bot-check     # also fetch as AI b
 
 It reports status and redirects, indexing signals, title, description,
 headings, the opening paragraph, words readable without JavaScript, JSON-LD
-types, robots.txt verdicts for 15 search and AI bots, sitemap, llms.txt and a
+types, robots.txt verdicts for 16 search and AI bots, sitemap, llms.txt and a
 404 probe. Use `--format json` when you want to process the result.
 
 If you cannot run commands, fetch the page, `/robots.txt` and the sitemap with

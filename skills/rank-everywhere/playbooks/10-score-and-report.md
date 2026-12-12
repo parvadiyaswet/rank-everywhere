@@ -28,7 +28,7 @@ Use when the user gives a URL and asks for a check, or when the request is vague
 
    | Pillar | Plays to run in a quick check |
    |---|---|
-   | Findable | the first 6 plays of `01-crawl-and-index.md`; the Core Web Vitals field-data play of `02-speed-and-access.md` if PageSpeed Insights answers |
+   | Findable | the first 6 plays of `01-crawl-and-index.md`; the Core Web Vitals field-data play of `02-speed-and-access.md` if the CrUX API or PageSpeed Insights returns field data |
    | Understandable | the first 6 plays of `03-page-content.md`; the first 4 plays of `05-structured-data.md` |
    | Trustworthy | the first 6 plays of `04-trust.md` |
    | Quotable | the first 5 plays of `06-ai-search.md`; the first 4 plays of `07-answers.md` |
@@ -108,16 +108,20 @@ A quick check of a YMYL site ran these plays:
 
 | Pillar | Plays run / applicable | Points earned / possible | Score | Confidence |
 |---|---|---|---|---|
-| Findable | 7 / 33 | 52 / 55 | 95 | Not scored (21%) |
-| Understandable | 10 / 33 | 33 / 36 | 92 | Low (30%) |
-| Trustworthy | 6 / 18 | 25 / 34 | 74 | Low (33%) |
-| Quotable | 9 / 29 | 30 / 39 | 77 | Low (31%) |
+| Findable | 7 / 33 | 47 / 50 | 94 | Not scored (21%) |
+| Understandable | 10 / 33 | 64 / 72 | 89 | Low (30%) |
+| Trustworthy | 6 / 18 | 41 / 56 | 73 | Low (33%) |
+| Quotable | 9 / 29 | 50 / 66 | 76 | Low (31%) |
+
+Points possible come from the Impact weights of the quick-check plays (for
+example Trustworthy: five Critical plays x 10 + one High x 6 = 56). No
+Critical play failed, so no pillar is capped at 40.
 
 Findable is not scored, so its weight (25) is shared among the others
 (15 + 35 + 25 = 75): Understandable 20, Trustworthy 46.7, Quotable 33.3.
 
-Index = (92 x 20 + 74 x 46.7 + 77 x 33.3) / 100 = 18.4 + 34.6 + 25.6 = **78.6,
-reported as 79 (Low confidence)**. Findable still appears in the report with
+Index = (89 x 20 + 73 x 46.7 + 76 x 33.3) / 100 = 17.8 + 34.1 + 25.3 = **77.2,
+reported as 77 (Low confidence)**. Findable still appears in the report with
 its findings; it just does not count toward the number yet.
 
 ### 3.5 Bands

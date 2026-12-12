@@ -124,5 +124,24 @@ class ErrorReportTests(unittest.TestCase):
         self.assertIn("certificate", scan.fetch_hint("[SSL: CERTIFICATE_VERIFY_FAILED]"))
 
 
+class NoindexTests(unittest.TestCase):
+    def test_value_none_is_not_noindex(self):
+        self.assertFalse(scan.is_noindex("index, follow, max-image-preview:none"))
+
+    def test_plain_and_prefixed_noindex(self):
+        self.assertTrue(scan.is_noindex("noindex, follow"))
+        self.assertTrue(scan.is_noindex(None, "googlebot: noindex"))
+        self.assertTrue(scan.is_noindex("none"))
+        self.assertFalse(scan.is_noindex("index, follow", None))
+
+
+class DecodeTests(unittest.TestCase):
+    def test_truncated_gzip_still_decodes(self):
+        import gzip
+        body = ("<p>" + "word " * 5000 + "</p>").encode()
+        cut = gzip.compress(body)[:-40]
+        out = scan._decode_body(cut, "gzip")
+        self.assertTrue(out.startswith(b"<p>word"))
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2 (2026-12-13)
+
+- Scanner: no longer reports noindex for values such as `max-image-preview:none`;
+  reads `googlebot: noindex` style headers; decodes compressed pages cut off at
+  the size limit; adds Meta's search bot (`meta-webindexer`), now 16 bots.
+- Scoring guide: corrected the worked example so points possible match the
+  play weights.
+- Playbooks: Bing `noarchive`/`nocache` cutoff date, `rel="nofollow"` also
+  accepted for paid links, small wording fixes.
+- README: new Responsible use section (own sites only, no affiliation, not legal
+  advice). FAQ lists every request the scanner makes.
+
 ## 1.0.1 (2026-12-12)
 
 - The scanner's markdown report now says when a page could not be fetched,

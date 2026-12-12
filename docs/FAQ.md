@@ -28,8 +28,11 @@ No. It shows a diff and waits for your yes. It never removes legal or
 affiliate disclosures and never invents facts.
 
 **Does it send my data anywhere?**
-The scanner only fetches the public pages you give it, plus robots.txt, the
-sitemap and llms.txt from the same site. It has no tracking and no API keys.
+The scanner only fetches the public page you give it, plus robots.txt, the
+sitemap, llms.txt and one made-up URL (to check that missing pages return 404)
+from the same site. With `--bot-check` it fetches the page again with six
+search and AI bot user-agents; use that on your own sites only. It has no
+tracking and needs no API keys.
 
 **How current is it?**
 Every playbook lists its official sources with the date they were checked.

@@ -2,7 +2,7 @@
 
 A real run of `scripts/scan.py` on 12 December 2026 against
 https://truefranchisecost.com/ (home page) and one money page,
-https://truefranchisecost.com/franchise/7-brew. The site is run by this project's author.
+https://truefranchisecost.com/franchise/7-brew. Used with the site owner's permission.
 
 This is **evidence only**. A scan covers too few plays to score (under 25% of
 each pillar), so no Rank Everywhere Index is given. That is the skill working

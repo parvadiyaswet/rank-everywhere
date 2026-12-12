@@ -8,7 +8,7 @@ anything it could not measure is reported as null with a reason.
 Usage:
   python scan.py https://example.com/
   python scan.py https://example.com/pricing --format markdown
-  python scan.py https://example.com/ --bot-check      # also fetch as AI bots
+  python scan.py https://example.com/ --bot-check      # also fetch as AI bots (your own sites only)
   python scan.py https://example.com/ --path /blog/    # robots check for a path
 
 MIT License. Part of https://github.com/parvadiyaswet/rank-everywhere
@@ -27,7 +27,7 @@ import urllib.request
 import zlib
 from html.parser import HTMLParser
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 TIMEOUT = 25
 MAX_BYTES = 6 * 1024 * 1024
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -51,6 +51,7 @@ BOTS = [
     ("Applebot-Extended", "Apple model training (no own crawler)"),
     ("CCBot", "Common Crawl dataset (widely used for training)"),
     ("meta-externalagent", "Meta model training"),
+    ("meta-webindexer", "Meta AI search citations"),
 ]
 
 # User-agent strings used only with --bot-check to see whether a CDN or firewall
@@ -66,7 +67,7 @@ BOT_UAS = {
 }
 
 QUESTION_WORDS = ("how", "what", "why", "when", "where", "which", "who", "is", "are",
-                  "can", "do", "does", "should", "will", "should")
+                  "can", "do", "does", "should", "will")
 
 
 # ---------------------------------------------------------------- fetching
@@ -79,10 +80,11 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def _decode_body(raw, encoding_header):
     enc = (encoding_header or "").lower()
     try:
+        # decompressobj tolerates a body cut off at MAX_BYTES and returns what it could read
         if "gzip" in enc:
-            return gzip.decompress(raw)
+            return zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(raw)
         if "deflate" in enc:
-            return zlib.decompress(raw)
+            return zlib.decompressobj().decompress(raw)
     except Exception:
         pass
     return raw
@@ -327,6 +329,23 @@ def robots_verdict(groups, agent, path):
 
 # ---------------------------------------------------------------- main scan
 
+VALUE_DIRECTIVES = ("max-snippet", "max-image-preview", "max-video-preview", "unavailable_after")
+
+
+def is_noindex(*values):
+    """True if any robots meta or X-Robots-Tag value contains noindex or none as a directive."""
+    for value in values:
+        for part in (value or "").split(","):
+            part = part.strip().lower()
+            if ":" in part:
+                prefix, rest = part.split(":", 1)
+                if prefix.strip() not in VALUE_DIRECTIVES:
+                    part = rest.strip()  # "googlebot: noindex" -> "noindex"
+            if part in ("noindex", "none"):
+                return True
+    return False
+
+
 def _host(netloc):
     host = netloc.lower().split(":", 1)[0]
     return host[4:] if host.startswith("www.") else host
@@ -356,7 +375,7 @@ def scan(url, check_path=None, bot_check=False):
     canonical = p.links_rel.get("canonical")
     canonical_abs = urllib.parse.urljoin(final, canonical) if canonical else None
     robots_meta = ", ".join(v for k, v in p.meta.items() if k in ("robots", "googlebot")) or None
-    noindex = bool(re.search(r"noindex|none", (robots_meta or "") + " " + (h.get("x-robots-tag") or ""), re.I))
+    noindex = is_noindex(robots_meta, h.get("x-robots-tag"))
 
     internal = external = nofollow = 0
     for a in p.anchors:
@@ -523,7 +542,7 @@ def to_markdown(r):
            "## Structured data", "",
            "- JSON-LD blocks: %d (invalid: %d)" % (sd["jsonld_blocks"], sd["jsonld_invalid"]),
            "- Types: %s" % (", ".join(sd["types"]) or "none"),
-           "- dateModified: %s | sameAs links: %d" % (sd["date_modified"][:1] or "none", len(sd["same_as"])), "",
+           "- dateModified: %s | sameAs links: %d" % (sd["date_modified"][0] if sd["date_modified"] else "none", len(sd["same_as"])), "",
            "## Robots.txt for %s (status %s)" % (rb["checked_path"], rb["status"]), "",
            "| Bot | Allowed | Matched group | Rule | Purpose |", "|---|---|---|---|---|"]
     for b in rb["bots"]:
@@ -546,7 +565,7 @@ def main():
     ap.add_argument("url")
     ap.add_argument("--format", choices=["json", "markdown"], default="json")
     ap.add_argument("--path", help="path to test in robots.txt (default: the URL's path)")
-    ap.add_argument("--bot-check", action="store_true", help="also fetch the page with AI and search bot user-agents")
+    ap.add_argument("--bot-check", action="store_true", help="also fetch the page with search and AI bot user-agents (use on your own sites only)")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

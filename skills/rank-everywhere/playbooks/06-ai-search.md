@@ -335,7 +335,7 @@ Exact thing to check:
 2. Search Console Insights: note the query groups and the impression share for the site's core topics.
 3. Bing Webmaster Tools, "AI Performance": note Total Citations, Average Cited Pages, the top grounding queries and the most-cited pages.
 
-**Pass if** both reports are set up for the site and their numbers are copied into the project notes with the date.
+**Pass if** all three reports are set up for the site and their numbers are copied into the project notes with the date.
 
 **Impact** High
 

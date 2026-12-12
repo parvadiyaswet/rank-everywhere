@@ -377,7 +377,7 @@ Also check your CDN: on Cloudflare, look at the AI crawler / bot settings and wh
 
 1. Separate the three jobs a crawler can do: building a search index, fetching pages live to answer a user's question, and collecting training data. Blocking training does not have to mean blocking answers. Cloudflare's own bot categories use this same split (search, agent or AI input, and training).
 2. Google: Google Search and AI Overviews use normal `Googlebot`. The `Google-Extended` token is a control token only; Google states it does not affect inclusion or ranking in Google Search. Blocking `Googlebot` removes you from Search.
-3. Bing and Copilot: `Bingbot` crawls for Bing and Copilot. Microsoft announced in October 2026 new AI preferences that take effect on 2027-02-01, replacing the old use of `noarchive` and `nocache` for this purpose:
+3. Bing and Copilot: `Bingbot` crawls for Bing and Copilot. Microsoft announced in October 2026 new AI preferences that take effect on 2027-02-01; Bing stops reading `noarchive` and `nocache` as AI preferences after 2027-03-01 (see Q1.13 in `06-ai-search.md`):
    ```text
    User-Agent: __usage_ai-training
    Disallow: /

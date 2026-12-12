@@ -93,7 +93,7 @@ curl.exe -sL "{{URL}}" | Select-String -Pattern 'amzn\.to|tag=[a-z0-9-]+|/go/|/r
 ```
 Then open the page on a phone and look: can you see the disclosure before or right next to the first paid link, without scrolling to the footer or clicking?
 
-**Pass if** every page with paid or affiliate links shows a plain-language disclosure near the top and near the recommendation, and the links carry `rel="sponsored"`.
+**Pass if** every page with paid or affiliate links shows a plain-language disclosure near the top and near the recommendation, and the links carry `rel="sponsored"` (Google also accepts `rel="nofollow"`). The visible disclosure is what the FTC cares about; the `rel` value is a Google requirement.
 
 **Impact** Critical
 

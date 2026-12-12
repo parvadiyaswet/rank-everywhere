@@ -7,7 +7,7 @@
       "name": "rank-everywhere",
       "source": "./",
       "description": "Four-pillar website audit (Findable, Understandable, Trustworthy, Quotable) with a scanner, honest scores and fixes.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "license": "MIT"
     }
   ]

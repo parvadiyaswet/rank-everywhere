@@ -32,7 +32,7 @@ scoring guide.
 - **Built-in scanner.** `scripts/scan.py` collects the evidence in seconds:
   redirects, indexing signals, title and description, headings, the opening
   answer, words readable without JavaScript, structured data, a robots.txt
-  verdict for 15 search and AI bots (following RFC 9309 rules), sitemap,
+  verdict for 16 search and AI bots (following RFC 9309 rules), sitemap,
   llms.txt and a 404 probe. Python standard library only, nothing to install.
 - **Plays, not essays.** Every check is a play with the same six parts:
   **Test** (copy-paste command for macOS, Linux and Windows), **Pass if**,
@@ -112,6 +112,13 @@ tests/                        scanner tests (python -m unittest discover -s test
 AGENTS.md                     pointer for agents without skill support
 ```
 
+## Responsible use
+
+- **Only audit sites you own or are allowed to test.** The scanner sends a handful of ordinary requests (the page, robots.txt, the sitemap, llms.txt and one 404 check), and `--bot-check` repeats the page request with search and AI bot user-agent strings. Use `--bot-check` on your own sites only.
+- **No data leaves your machine** except those requests to the site you name. No tracking, no accounts, no API keys required.
+- **Not legal, financial or medical advice.** Notes on FTC rules, disclosures and YMYL topics explain what official sources say; ask a qualified professional about your own situation.
+- **No guarantees.** Search engines and AI assistants decide rankings and citations themselves. This project improves the odds; it cannot promise results.
+- **Trademarks.** Google, Bing, ChatGPT, OpenAI, Claude, Anthropic, Perplexity, Gemini, Copilot and other names belong to their owners and are used only to describe compatibility. This project is independent and not affiliated with or endorsed by any of them.
 ## Contributing
 
 Search engines and AI assistants change their rules often. If a play is out of
